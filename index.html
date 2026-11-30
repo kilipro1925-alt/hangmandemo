@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hangman Game</title>
 
+  <!-- تفعيل Worker على GitHub Pages لدعم input() -->
+  <script src="coi-serviceworker.js"></script>
+
   <!-- PyScript -->
   <link rel="stylesheet" href="https://pyscript.net" />
   <script type="module" src="https://pyscript.net"></script>
@@ -44,7 +47,7 @@
     Click <button onclick="location.reload()">Run</button> to run or restart the game.
   </div>
 
-  <script type="py" terminal>
+  <script type="py" terminal worker>
 import random
 word_list = ["apple", "hammer", "netherlands", "love",
              "street", "relaxation", "work", "programming",
