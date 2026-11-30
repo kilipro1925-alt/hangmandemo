@@ -4,14 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hangman Game</title>
-
-  <!-- تفعيل Worker على GitHub Pages لدعم input() -->
-  <script src="coi-serviceworker.js"></script>
-
-  <!-- PyScript -->
-  <link rel="stylesheet" href="https://pyscript.net" />
-  <script type="module" src="https://pyscript.net"></script>
-
+  <script src="https://jsdelivr.net"></script>
   <style>
     body {
       background-color: #0e0e0e;
@@ -19,9 +12,9 @@
       font-family: "Courier New", Courier, monospace;
       margin: 0;
       padding: 20px;
+      font-size: 16px;
     }
     .header {
-      font-size: 18px;
       margin-bottom: 15px;
       color: #4af626;
     }
@@ -39,15 +32,39 @@
     button:hover {
       background-color: #ffffff;
     }
+    #terminal {
+      white-space: pre-wrap;
+      line-height: 1.4;
+    }
+    .input-line {
+      display: flex;
+      align-items: center;
+      margin-top: 5px;
+    }
+    .prompt-text {
+      color: #ffffff;
+      white-space: pre;
+    }
+    #cmd-input {
+      background: transparent;
+      border: none;
+      color: #4af626;
+      font-family: inherit;
+      font-size: 16px;
+      outline: none;
+      flex: 1;
+    }
   </style>
 </head>
-<body>
+<body onclick="document.getElementById('cmd-input')?.focus()">
 
   <div class="header">
-    Click <button onclick="location.reload()">Run</button> to run or restart the game.
+    Click <button onclick="startGame()">Run</button> to run or restart the game.
   </div>
 
-  <script type="py" terminal worker>
+  <div id="terminal">Loading game engine...</div>
+
+  <script id="python-code" type="text/plain">
 import random
 word_list = ["apple", "hammer", "netherlands", "love",
              "street", "relaxation", "work", "programming",
@@ -69,8 +86,8 @@ Stages = ['''
 
     |   |
     o   |
-   /|\  | 
-   / \  |
+   /|\\  | 
+   / \\  |
        '''
          ,
        '''
@@ -78,8 +95,8 @@ Stages = ['''
 
     |   |
     o   |
-   /|\  | 
-     \  |
+   /|\\  | 
+     \\  |
        '''
        ,
        '''
@@ -87,7 +104,7 @@ Stages = ['''
 
     |   |
     o   |
-   /|\  | 
+   /|\\  | 
         |
        '''
        ,
@@ -97,7 +114,7 @@ Stages = ['''
     |   |
     o   |
 
-    |\  | 
+    |\\  | 
         |
        '''
        ,
@@ -145,7 +162,8 @@ correct_letters = []
 guessed_letters = []
 lives = 6
 while not game_over:
-  user_input = input("***CHOOSE A LETTER : ").lower()
+  user_input = await js_input("***CHOOSE A LETTER : ")
+  user_input = user_input.lower()
   if user_input in guessed_letters:
     print("**** You guessed this letter before. TRY another one! ***")
     lives = lives -0
@@ -180,8 +198,69 @@ while not game_over:
     
   print(f"*************************************** {lives} / 6 LIVES LEFT **********************")   
   print(Stages[lives])
-  input("Press Enter to exit...")
+  await js_input("Press Enter to continue...")
   </script>
 
+  <script>
+    let pyodideReady = null;
+    const term = document.getElementById("terminal");
+
+    function printToTerm(text) {
+      term.appendChild(document.createTextNode(text + "\n"));
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    window.js_input = function(promptText) {
+      return new Promise((resolve) => {
+        const line = document.createElement("div");
+        line.className = "input-line";
+
+        const label = document.createElement("span");
+        label.className = "prompt-text";
+        label.textContent = promptText;
+
+        const input = document.createElement("input");
+        input.id = "cmd-input";
+        input.type = "text";
+        input.autocomplete = "off";
+
+        line.appendChild(label);
+        line.appendChild(input);
+        term.appendChild(line);
+        input.focus();
+        window.scrollTo(0, document.body.scrollHeight);
+
+        input.addEventListener("keydown", function(e) {
+          if (e.key === "Enter") {
+            const val = input.value;
+            line.remove();
+            printToTerm(promptText + val);
+            resolve(val);
+          }
+        });
+      });
+    };
+
+    async function init() {
+      pyodideReady = await loadPyodide({
+        stdout: (text) => printToTerm(text),
+        stderr: (text) => printToTerm(text)
+      });
+      startGame();
+    }
+
+    async function startGame() {
+      if (!pyodideReady) return;
+      term.innerHTML = "";
+      const code = document.getElementById("python-code").textContent;
+      try {
+        await pyodideReady.runPythonAsync(code);
+      } catch (err) {
+        printToTerm(err.toString());
+      }
+    }
+
+    init();
+  </script>
 </body>
 </html>
