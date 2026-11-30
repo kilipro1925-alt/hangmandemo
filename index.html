@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hangman Game</title>
-  <script src="https://jsdelivr.net"></script>
+
+  <!-- Skulpt: محرك بايثون فوري وخفيف جداً -->
+  <script src="https://skulpt.org" type="text/javascript"></script>
+  <script src="https://skulpt.org" type="text/javascript"></script>
+
   <style>
     body {
       background-color: #0e0e0e;
@@ -39,7 +43,7 @@
     .input-line {
       display: flex;
       align-items: center;
-      margin-top: 5px;
+      margin-top: 4px;
     }
     .prompt-text {
       color: #ffffff;
@@ -59,12 +63,12 @@
 <body onclick="document.getElementById('cmd-input')?.focus()">
 
   <div class="header">
-    Click <button onclick="startGame()">Run</button> to run or restart the game.
+    Click <button onclick="runPython()">Run</button> to run or restart the game.
   </div>
 
-  <div id="terminal">Loading game engine...</div>
+  <div id="terminal"></div>
 
-  <script id="python-code" type="text/plain">
+  <textarea id="python-code" style="display:none;">
 import random
 word_list = ["apple", "hammer", "netherlands", "love",
              "street", "relaxation", "work", "programming",
@@ -162,8 +166,7 @@ correct_letters = []
 guessed_letters = []
 lives = 6
 while not game_over:
-  user_input = await js_input("***CHOOSE A LETTER : ")
-  user_input = user_input.lower()
+  user_input = input("***CHOOSE A LETTER : ").lower()
   if user_input in guessed_letters:
     print("**** You guessed this letter before. TRY another one! ***")
     lives = lives -0
@@ -198,19 +201,25 @@ while not game_over:
     
   print(f"*************************************** {lives} / 6 LIVES LEFT **********************")   
   print(Stages[lives])
-  await js_input("Press Enter to continue...")
-  </script>
+  input("Press Enter to exit...")
+  </textarea>
 
   <script>
-    let pyodideReady = null;
     const term = document.getElementById("terminal");
 
-    function printToTerm(text) {
-      term.appendChild(document.createTextNode(text + "\n"));
+    function outf(text) {
+      term.appendChild(document.createTextNode(text));
       window.scrollTo(0, document.body.scrollHeight);
     }
 
-    window.js_input = function(promptText) {
+    function builtinRead(x) {
+      if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+        throw "File not found: '" + x + "'";
+      }
+      return Sk.builtinFiles["files"][x];
+    }
+
+    function inputf(promptText) {
       return new Promise((resolve) => {
         const line = document.createElement("div");
         line.className = "input-line";
@@ -234,33 +243,32 @@ while not game_over:
           if (e.key === "Enter") {
             const val = input.value;
             line.remove();
-            printToTerm(promptText + val);
+            outf(promptText + val + "\n");
             resolve(val);
           }
         });
       });
-    };
-
-    async function init() {
-      pyodideReady = await loadPyodide({
-        stdout: (text) => printToTerm(text),
-        stderr: (text) => printToTerm(text)
-      });
-      startGame();
     }
 
-    async function startGame() {
-      if (!pyodideReady) return;
+    function runPython() {
       term.innerHTML = "";
-      const code = document.getElementById("python-code").textContent;
-      try {
-        await pyodideReady.runPythonAsync(code);
-      } catch (err) {
-        printToTerm(err.toString());
-      }
+      const prog = document.getElementById("python-code").value;
+      Sk.pre = "terminal";
+      Sk.configure({
+        output: outf,
+        read: builtinRead,
+        inputfun: inputf,
+        inputfunTakesPrompt: true,
+        __future__: Sk.python3
+      });
+      Sk.misceval.asyncToPromise(function() {
+        return Sk.importMainWithBody("<stdin>", false, prog, true);
+      }).catch(function(err) {
+        outf("\n" + err.toString() + "\n");
+      });
     }
 
-    init();
+    window.onload = runPython;
   </script>
 </body>
 </html>
