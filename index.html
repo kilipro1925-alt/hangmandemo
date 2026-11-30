@@ -1,174 +1,184 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hangman Game</title>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hangman Game</title>
 
-    <!-- PyScript -->
-    <link rel="stylesheet" href="https://pyscript.net" />
-    <script type="module" src="https://pyscript.net"></script>
+  <!-- PyScript -->
+  <link rel="stylesheet" href="https://pyscript.net" />
+  <script type="module" src="https://pyscript.net"></script>
 
-    <style>
-      body {
-        background-color: #0e0e0e;
-        color: #ffffff;
-        font-family: "Courier New", Courier, monospace;
-        margin: 0;
-        padding: 20px;
-      }
-      .header {
-        font-size: 18px;
-        margin-bottom: 15px;
-        color: #4af626;
-      }
-      button {
-        background-color: #e0e0e0;
-        color: #000000;
-        border: none;
-        padding: 4px 12px;
-        font-family: inherit;
-        font-size: 16px;
-        font-weight: bold;
-        cursor: pointer;
-        border-radius: 3px;
-      }
-      button:hover {
-        background-color: #ffffff;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="header">
-      Click <button onclick="location.reload()">Run</button> to run or restart
-      the game.
-    </div>
+  <style>
+    body {
+      background-color: #0e0e0e;
+      color: #ffffff;
+      font-family: "Courier New", Courier, monospace;
+      margin: 0;
+      padding: 20px;
+    }
+    .header {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #4af626;
+    }
+    button {
+      background-color: #e0e0e0;
+      color: #000000;
+      border: none;
+      padding: 4px 12px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+    button:hover {
+      background-color: #ffffff;
+    }
+  </style>
+</head>
+<body>
 
-    <script type="py" terminal worker>
-      import random
-      word_list = ["apple", "hammer", "netherlands", "love",
-                   "street", "relaxation", "work", "programming",
-                   "sport", "camel", "baboon", "aardvark",
+  <div class="header">
+    Click <button onclick="location.reload()">Run</button> to run or restart the game.
+  </div>
 
-                  "elephant", "giraffe", "dolphin", "penguin", "cheetah",
-                  "kangaroo", "crocodile", "flamingo", "squirrel", "hedgehog",
+  <script type="py" terminal>
+import random
+word_list = ["apple", "hammer", "netherlands", "love",
+             "street", "relaxation", "work", "programming",
+             "sport", "camel", "baboon", "aardvark",
+    
+            "elephant", "giraffe", "dolphin", "penguin", "cheetah",
+            "kangaroo", "crocodile", "flamingo", "squirrel", "hedgehog",
+          
+            "python", "keyboard", "monitor", "internet", "software",
+            "algorithm", "database", "variable", "function", "terminal",
+            
+            
+            "adventure", "chocolate", "diamond", "hurricane", "mountain",
+            "pineapple", "strawberry", "umbrella", "volcano", "whisper",
+            "universe", "treasure", "skeleton", "pyramid", "oxygen" 
+            ]
+Stages = ['''
+    +---+
 
-                  "python", "keyboard", "monitor", "internet", "software",
-                  "algorithm", "database", "variable", "function", "terminal",
+    |   |
+    o   |
+   /|\  | 
+   / \  |
+       '''
+         ,
+       '''
+    +---+
 
+    |   |
+    o   |
+   /|\  | 
+     \  |
+       '''
+       ,
+       '''
+    +---+
 
-                  "adventure", "chocolate", "diamond", "hurricane", "mountain",
-                  "pineapple", "strawberry", "umbrella", "volcano", "whisper",
-                  "universe", "treasure", "skeleton", "pyramid", "oxygen"
-                  ]
-      Stages = ['''
-          +---+
-          |   |
-          o   |
-         /|\  |
-         / \  |
-             '''
-               ,
-             '''
-          +---+
-          |   |
-          o   |
-         /|\  |
-           \  |
-             '''
-             ,
-             '''
-          +---+
-          |   |
-          o   |
-         /|\  |
-              |
-             '''
-             ,
-             '''
-          +---+
-          |   |
-          o   |
-          |\  |
-              |
-             '''
-             ,
-             '''
-          +---+
-          |   |
-          o   |
-          |   |
-              |
-             '''
-             ,
-             '''
-          +---+
-          |   |
-          o   |
-              |
-              |
-             '''
-             ,
-             '''
-          +---+
-          |   |
-              |
-              |
-              |
-             '''
+    |   |
+    o   |
+   /|\  | 
+        |
+       '''
+       ,
+       '''
+    +---+
 
-      ]
+    |   |
+    o   |
 
-      chosen_word = random.choice(word_list)
-      #print(chosen_word)
+    |\  | 
+        |
+       '''
+       ,
+       '''
+    +---+
 
-      spaces = ""
-      for letter in chosen_word:
-        letter = "_"
-        spaces += letter
-      print(spaces)
+    |   |
+    o   |
 
-      game_over = False
-      correct_letters = []
-      guessed_letters = []
-      lives = 6
-      while not game_over:
-        user_input = input("***CHOOSE A LETTER : ").lower()
-        if user_input in guessed_letters:
-          print("**** You guessed this letter before. TRY another one! ***")
-          lives = lives -0
-          continue
-        elif user_input not in guessed_letters:
-          guessed_letters.append(user_input)
+    |   | 
+        |
+       '''
+       ,
+       '''
+    +---+
 
-        display = ""
+    |   |
+    o   |
+        | 
+        |
+       '''
+       ,
+       '''
+    +---+
 
-        for letter in chosen_word:
-          if letter == user_input:
-            print(f" letter {user_input} is correct ! Continue the good guessing ")
-            display += letter
-            correct_letters.append(user_input)
-          elif letter in correct_letters:
-            display += letter
-          else:
-            display += "_"
-        print(display)
+    |   |
+        |
+        | 
+        |
+       '''
+  
+]
 
-        if user_input not in chosen_word:
-          lives -=1
-          print(f" letter {user_input} is Wrong ! GOODLUCK")
-          if lives == 0:
-            game_over = True
-            print(f"The correct word is ({chosen_word})")
-            print("************************************ YOU LOSE ! **********************************")
+chosen_word = random.choice(word_list)
+#print(chosen_word)
 
-        if "_" not in display:
-          game_over = True
-          print ("************************************* YOU WIN ! ***********************************")
+spaces = ""
+for letter in chosen_word:
+  letter = "_"
+  spaces += letter
+print(spaces)
 
-        print(f"*************************************** {lives} / 6 LIVES LEFT **********************")
-        print(Stages[lives])
-        input("Press Enter to exit...")
-    </script>
-  </body>
+game_over = False
+correct_letters = []
+guessed_letters = []
+lives = 6
+while not game_over:
+  user_input = input("***CHOOSE A LETTER : ").lower()
+  if user_input in guessed_letters:
+    print("**** You guessed this letter before. TRY another one! ***")
+    lives = lives -0
+    continue
+  elif user_input not in guessed_letters:
+    guessed_letters.append(user_input)
+    
+  display = ""
+  
+  for letter in chosen_word:
+    if letter == user_input:
+      print(f" letter {user_input} is correct ! Continue the good guessing ")
+      display += letter
+      correct_letters.append(user_input)
+    elif letter in correct_letters:
+      display += letter
+    else:
+      display += "_"
+  print(display)
+
+  if user_input not in chosen_word:
+    lives -=1   
+    print(f" letter {user_input} is Wrong ! GOODLUCK")
+    if lives == 0:
+      game_over = True
+      print(f"The correct word is ({chosen_word})")
+      print("************************************ YOU LOSE ! **********************************")
+  
+  if "_" not in display:
+    game_over = True
+    print ("************************************* YOU WIN ! ***********************************")
+    
+  print(f"*************************************** {lives} / 6 LIVES LEFT **********************")   
+  print(Stages[lives])
+  input("Press Enter to exit...")
+  </script>
+
+</body>
 </html>
